@@ -1,56 +1,136 @@
-public class QuantityMeasurementApp {
+import java.util.Objects;
 
-    // ENUM for Units
-    enum Unit {
-        FEET, INCHES
+// ======================= ENUM =======================
+enum LengthUnit {
+
+    FEET(1.0),
+    INCH(1.0 / 12.0);
+
+    private final double toFeetFactor;
+
+    LengthUnit(double toFeetFactor) {
+        this.toFeetFactor = toFeetFactor;
     }
 
-    // Quantity Class
-    static class Quantity {
-        private double value;
-        private Unit unit;
+    public double toFeet(double value) {
+        return value * toFeetFactor;
+    }
+}
 
-        public Quantity(double value, Unit unit) {
-            if (Double.isNaN(value)) {
-                throw new IllegalArgumentException("Invalid value");
-            }
-            this.value = value;
-            this.unit = unit;
+
+// ======================= MAIN CLASS =======================
+class QuantityLength {
+
+    private final double value;
+    private final LengthUnit unit;
+
+    public QuantityLength(double value, LengthUnit unit) {
+        if (unit == null) {
+            throw new IllegalArgumentException("Unit cannot be null");
         }
-
-        public double toInches() {
-            if (unit == Unit.FEET) {
-                return value * 12;
-            }
-            return value;
-        }
-
-        @Override
-        public boolean equals(Object obj) {
-            if (this == obj) return true;
-            if (obj == null || !(obj instanceof Quantity)) return false;
-
-            Quantity other = (Quantity) obj;
-            return Double.compare(this.toInches(), other.toInches()) == 0;
-        }
+        this.value = value;
+        this.unit = unit;
     }
 
-    // MAIN METHOD
+    private double convertToFeet() {
+        return unit.toFeet(value);
+    }
+
+    @Override
+    public boolean equals(Object obj) {
+
+        if (this == obj) return true;
+        if (obj == null || getClass() != obj.getClass()) return false;
+
+        QuantityLength other = (QuantityLength) obj;
+
+        double epsilon = 0.0001; // floating precision safety
+        return Math.abs(this.convertToFeet() - other.convertToFeet()) < epsilon;
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(Math.round(convertToFeet() * 10000));
+    }
+}
+
+
+// ======================= TEST CLASS =======================
+class QuantityLengthTest {
+
     public static void main(String[] args) {
 
-        // Inches comparison
-        Quantity inch1 = new Quantity(1.0, Unit.INCHES);
-        Quantity inch2 = new Quantity(1.0, Unit.INCHES);
-        System.out.println("1 inch == 1 inch : " + inch1.equals(inch2));
+        QuantityLengthTest test = new QuantityLengthTest();
 
-        // Feet comparison
-        Quantity feet1 = new Quantity(1.0, Unit.FEET);
-        Quantity feet2 = new Quantity(1.0, Unit.FEET);
-        System.out.println("1 ft == 1 ft : " + feet1.equals(feet2));
+        test.testFeetToFeet_SameValue();
+        test.testInchToInch_SameValue();
+        test.testFeetToInch_Equivalent();
+        test.testDifferentValues_NotEqual();
+        test.testNullComparison();
+        test.testSameReference();
 
-        // Cross-unit comparison
-        Quantity oneFoot = new Quantity(1.0, Unit.FEET);
-        Quantity twelveInches = new Quantity(12.0, Unit.INCHES);
-        System.out.println("1 ft == 12 inches : " + oneFoot.equals(twelveInches));
+        System.out.println("All test cases executed.");
+    }
+
+    void assertTrue(boolean condition, String testName) {
+        if (condition) {
+            System.out.println(testName + " PASSED");
+        } else {
+            System.out.println(testName + " FAILED");
+        }
+    }
+
+    void assertFalse(boolean condition, String testName) {
+        if (!condition) {
+            System.out.println(testName + " PASSED");
+        } else {
+            System.out.println(testName + " FAILED");
+        }
+    }
+
+    // ---------------- TEST CASES ----------------
+
+    void testFeetToFeet_SameValue() {
+        assertTrue(
+                new QuantityLength(1.0, LengthUnit.FEET)
+                        .equals(new QuantityLength(1.0, LengthUnit.FEET)),
+                "testFeetToFeet_SameValue"
+        );
+    }
+
+    void testInchToInch_SameValue() {
+        assertTrue(
+                new QuantityLength(1.0, LengthUnit.INCH)
+                        .equals(new QuantityLength(1.0, LengthUnit.INCH)),
+                "testInchToInch_SameValue"
+        );
+    }
+
+    void testFeetToInch_Equivalent() {
+        assertTrue(
+                new QuantityLength(1.0, LengthUnit.FEET)
+                        .equals(new QuantityLength(12.0, LengthUnit.INCH)),
+                "testFeetToInch_Equivalent"
+        );
+    }
+
+    void testDifferentValues_NotEqual() {
+        assertFalse(
+                new QuantityLength(1.0, LengthUnit.FEET)
+                        .equals(new QuantityLength(2.0, LengthUnit.FEET)),
+                "testDifferentValues_NotEqual"
+        );
+    }
+
+    void testNullComparison() {
+        assertFalse(
+                new QuantityLength(1.0, LengthUnit.FEET).equals(null),
+                "testNullComparison"
+        );
+    }
+
+    void testSameReference() {
+        QuantityLength q = new QuantityLength(1.0, LengthUnit.FEET);
+        assertTrue(q.equals(q), "testSameReference");
     }
 }
