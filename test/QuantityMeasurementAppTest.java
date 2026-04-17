@@ -1,67 +1,109 @@
-import static org.junit.jupiter.api.Assertions.*;
+
+// ======================= JUNIT TEST CLASS =======================
 import org.junit.jupiter.api.Test;
+import static org.junit.jupiter.api.Assertions.*;
 
-public class QuantityMeasurementAppTest {
+class QuantityLengthTest {
 
+    // ---------- FEET ----------
     @Test
     void testFeetToFeet_SameValue() {
-        QuantityLength q1 = new QuantityLength(1.0, LengthUnit.FEET);
-        QuantityLength q2 = new QuantityLength(1.0, LengthUnit.FEET);
-
-        assertEquals(q1, q2);
+        assertEquals(
+                new QuantityLength(1.0, LengthUnit.FEET),
+                new QuantityLength(1.0, LengthUnit.FEET)
+        );
     }
 
+    // ---------- INCH ----------
     @Test
     void testInchToInch_SameValue() {
-        QuantityLength q1 = new QuantityLength(1.0, LengthUnit.INCH);
-        QuantityLength q2 = new QuantityLength(1.0, LengthUnit.INCH);
+        assertEquals(
+                new QuantityLength(1.0, LengthUnit.INCH),
+                new QuantityLength(1.0, LengthUnit.INCH)
+        );
+    }
 
-        assertEquals(q1, q2);
+    // ---------- YARD ----------
+    @Test
+    void testYardToFeet_Equivalent() {
+        assertEquals(
+                new QuantityLength(1.0, LengthUnit.YARD),
+                new QuantityLength(3.0, LengthUnit.FEET)
+        );
     }
 
     @Test
-    void testFeetToInch_EquivalentValue() {
-        QuantityLength q1 = new QuantityLength(1.0, LengthUnit.FEET);
-        QuantityLength q2 = new QuantityLength(12.0, LengthUnit.INCH);
-
-        assertEquals(q1, q2);
+    void testYardToInch_Equivalent() {
+        assertEquals(
+                new QuantityLength(1.0, LengthUnit.YARD),
+                new QuantityLength(36.0, LengthUnit.INCH)
+        );
     }
 
     @Test
-    void testFeetToFeet_DifferentValue() {
-        QuantityLength q1 = new QuantityLength(1.0, LengthUnit.FEET);
-        QuantityLength q2 = new QuantityLength(2.0, LengthUnit.FEET);
+    void testYardToYard_DifferentValue() {
+        assertNotEquals(
+                new QuantityLength(1.0, LengthUnit.YARD),
+                new QuantityLength(2.0, LengthUnit.YARD)
+        );
+    }
 
-        assertNotEquals(q1, q2);
+    // ---------- CENTIMETER ----------
+    @Test
+    void testCentimeterToInch_Equivalent() {
+        assertEquals(
+                new QuantityLength(1.0, LengthUnit.CENTIMETER),
+                new QuantityLength(0.393701, LengthUnit.INCH)
+        );
     }
 
     @Test
-    void testInchToInch_DifferentValue() {
-        QuantityLength q1 = new QuantityLength(1.0, LengthUnit.INCH);
-        QuantityLength q2 = new QuantityLength(2.0, LengthUnit.INCH);
-
-        assertNotEquals(q1, q2);
+    void testCentimeterToFeet_NonEquivalent() {
+        assertNotEquals(
+                new QuantityLength(1.0, LengthUnit.CENTIMETER),
+                new QuantityLength(1.0, LengthUnit.FEET)
+        );
     }
 
+    @Test
+    void testCentimeterToCentimeter_SameValue() {
+        assertEquals(
+                new QuantityLength(2.0, LengthUnit.CENTIMETER),
+                new QuantityLength(2.0, LengthUnit.CENTIMETER)
+        );
+    }
+
+    // ---------- CROSS UNIT ----------
+    @Test
+    void testMultiUnit_YardFeetInch() {
+        QuantityLength yard = new QuantityLength(1.0, LengthUnit.YARD);
+        QuantityLength feet = new QuantityLength(3.0, LengthUnit.FEET);
+        QuantityLength inch = new QuantityLength(36.0, LengthUnit.INCH);
+
+        assertEquals(yard, feet);
+        assertEquals(feet, inch);
+        assertEquals(yard, inch);
+    }
+
+    // ---------- NULL / SAFETY ----------
     @Test
     void testNullComparison() {
-        QuantityLength q1 = new QuantityLength(1.0, LengthUnit.FEET);
-
-        assertNotEquals(q1, null);
+        assertNotEquals(
+                new QuantityLength(1.0, LengthUnit.FEET),
+                null
+        );
     }
 
     @Test
     void testSameReference() {
-        QuantityLength q1 = new QuantityLength(1.0, LengthUnit.FEET);
-
-        assertEquals(q1, q1);
+        QuantityLength q = new QuantityLength(1.0, LengthUnit.FEET);
+        assertEquals(q, q);
     }
 
     @Test
-    void testInvalidEqualityDifferentUnits() {
-        QuantityLength feet = new QuantityLength(1.0, LengthUnit.FEET);
-        QuantityLength inch = new QuantityLength(2.0, LengthUnit.INCH);
-
-        assertNotEquals(feet, inch); // not equivalent
+    void testInvalidUnitNotAllowed() {
+        assertThrows(IllegalArgumentException.class, () -> {
+            new QuantityLength(1.0, null);
+        });
     }
 }
