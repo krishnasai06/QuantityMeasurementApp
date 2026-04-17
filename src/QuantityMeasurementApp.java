@@ -1,55 +1,56 @@
-
 public class QuantityMeasurementApp {
 
-    // Inner immutable class
-    static class Feet {
-        private final double value;
+    // ENUM for Units
+    enum Unit {
+        FEET, INCHES
+    }
 
-        // Constructor
-        public Feet(double value) {
+    // Quantity Class
+    static class Quantity {
+        private double value;
+        private Unit unit;
+
+        public Quantity(double value, Unit unit) {
+            if (Double.isNaN(value)) {
+                throw new IllegalArgumentException("Invalid value");
+            }
             this.value = value;
+            this.unit = unit;
         }
 
-        // Getter (optional)
-        public double getValue() {
+        public double toInches() {
+            if (unit == Unit.FEET) {
+                return value * 12;
+            }
             return value;
         }
 
-        // Override equals method
         @Override
         public boolean equals(Object obj) {
-            // Same reference check (reflexive)
-            if (this == obj) {
-                return true;
-            }
+            if (this == obj) return true;
+            if (obj == null || !(obj instanceof Quantity)) return false;
 
-            // Null and type check
-            if (obj == null || getClass() != obj.getClass()) {
-                return false;
-            }
-
-            // Type casting
-            Feet other = (Feet) obj;
-
-            // Compare using Double.compare
-            return Double.compare(this.value, other.value) == 0;
-        }
-
-        // Good practice when overriding equals
-        @Override
-        public int hashCode() {
-            return Double.hashCode(value);
+            Quantity other = (Quantity) obj;
+            return Double.compare(this.toInches(), other.toInches()) == 0;
         }
     }
 
-    // Main method to test functionality
+    // MAIN METHOD
     public static void main(String[] args) {
-        Feet value1 = new Feet(1.0);
-        Feet value2 = new Feet(1.0);
 
-        boolean result = value1.equals(value2);
+        // Inches comparison
+        Quantity inch1 = new Quantity(1.0, Unit.INCHES);
+        Quantity inch2 = new Quantity(1.0, Unit.INCHES);
+        System.out.println("1 inch == 1 inch : " + inch1.equals(inch2));
 
-        System.out.println("Input: 1.0 ft and 1.0 ft");
-        System.out.println("Output: Equal (" + result + ")");
+        // Feet comparison
+        Quantity feet1 = new Quantity(1.0, Unit.FEET);
+        Quantity feet2 = new Quantity(1.0, Unit.FEET);
+        System.out.println("1 ft == 1 ft : " + feet1.equals(feet2));
+
+        // Cross-unit comparison
+        Quantity oneFoot = new Quantity(1.0, Unit.FEET);
+        Quantity twelveInches = new Quantity(12.0, Unit.INCHES);
+        System.out.println("1 ft == 12 inches : " + oneFoot.equals(twelveInches));
     }
 }

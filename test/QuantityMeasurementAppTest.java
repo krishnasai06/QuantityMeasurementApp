@@ -1,43 +1,57 @@
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
-class QuantityMeasurementAppTest {
+public class QuantityMeasurementAppTest {
 
     @Test
-    void testEquality_SameValue() {
-        QuantityMeasurementApp.Feet f1 = new QuantityMeasurementApp.Feet(1.0);
-        QuantityMeasurementApp.Feet f2 = new QuantityMeasurementApp.Feet(1.0);
+    void testFeetEquality() {
+        QuantityMeasurementApp.Quantity q1 =
+                new QuantityMeasurementApp.Quantity(1.0, QuantityMeasurementApp.Unit.FEET);
 
-        assertTrue(f1.equals(f2), "1.0 ft should be equal to 1.0 ft");
+        QuantityMeasurementApp.Quantity q2 =
+                new QuantityMeasurementApp.Quantity(1.0, QuantityMeasurementApp.Unit.FEET);
+
+        assertTrue(q1.equals(q2));
     }
 
     @Test
-    void testEquality_DifferentValue() {
-        QuantityMeasurementApp.Feet f1 = new QuantityMeasurementApp.Feet(1.0);
-        QuantityMeasurementApp.Feet f2 = new QuantityMeasurementApp.Feet(2.0);
+    void testInchesEquality() {
+        QuantityMeasurementApp.Quantity q1 =
+                new QuantityMeasurementApp.Quantity(5.0, QuantityMeasurementApp.Unit.INCHES);
 
-        assertFalse(f1.equals(f2), "1.0 ft should not equal 2.0 ft");
+        QuantityMeasurementApp.Quantity q2 =
+                new QuantityMeasurementApp.Quantity(5.0, QuantityMeasurementApp.Unit.INCHES);
+
+        assertTrue(q1.equals(q2));
     }
 
     @Test
-    void testEquality_NullComparison() {
-        QuantityMeasurementApp.Feet f1 = new QuantityMeasurementApp.Feet(1.0);
+    void testFeetToInchesEquality() {
+        QuantityMeasurementApp.Quantity q1 =
+                new QuantityMeasurementApp.Quantity(1.0, QuantityMeasurementApp.Unit.FEET);
 
-        assertFalse(f1.equals(null), "Value should not be equal to null");
+        QuantityMeasurementApp.Quantity q2 =
+                new QuantityMeasurementApp.Quantity(12.0, QuantityMeasurementApp.Unit.INCHES);
+
+        assertTrue(q1.equals(q2));
     }
 
     @Test
-    void testEquality_SameReference() {
-        QuantityMeasurementApp.Feet f1 = new QuantityMeasurementApp.Feet(1.0);
+    void testDifferentValues() {
+        QuantityMeasurementApp.Quantity q1 =
+                new QuantityMeasurementApp.Quantity(1.0, QuantityMeasurementApp.Unit.FEET);
 
-        assertTrue(f1.equals(f1), "Object should be equal to itself");
+        QuantityMeasurementApp.Quantity q2 =
+                new QuantityMeasurementApp.Quantity(2.0, QuantityMeasurementApp.Unit.FEET);
+
+        assertFalse(q1.equals(q2));
     }
 
     @Test
-    void testEquality_NonNumericInput() {
-        QuantityMeasurementApp.Feet f1 = new QuantityMeasurementApp.Feet(1.0);
-        String nonNumeric = "test";
+    void testNullComparison() {
+        QuantityMeasurementApp.Quantity q =
+                new QuantityMeasurementApp.Quantity(1.0, QuantityMeasurementApp.Unit.FEET);
 
-        assertFalse(f1.equals(nonNumeric), "Should not be equal to non-numeric input");
+        assertFalse(q.equals(null));
     }
 }
